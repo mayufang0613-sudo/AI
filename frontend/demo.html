@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI增强记事本 - 苹果风格</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- 鼠标跟随动画容器 -->
+    <div class="cursor-container">
+        <div class="cursor-dot" id="cursorDot"></div>
+        <div class="cursor-outline" id="cursorOutline"></div>
+    </div>
+    
+    <!-- 光标轨迹容器 -->
+    <div class="cursor-trail" id="cursorTrail"></div>
+    
+    <div class="app-container">
+        <!-- 左侧导航栏 -->
+        <nav class="sidebar-nav">
+            <!-- 应用标题 -->
+            <div class="nav-header">
+                <div class="app-logo">
+                    <i class="fas fa-edit"></i>
+                </div>
+                <h1 class="app-title">AI记事本</h1>
+            </div>
+
+            <!-- 导航菜单 -->
+            <div class="nav-menu">
+                <div class="nav-item active" data-view="notes">
+                    <i class="fas fa-file-text"></i>
+                    <span>笔记</span>
+                </div>
+                <div class="nav-item" data-view="ai-chat">
+                    <i class="fas fa-comments"></i>
+                    <span>AI对话</span>
+                </div>
+                <div class="nav-item" data-view="task-management">
+                    <i class="fas fa-project-diagram"></i>
+                    <span>任务管理</span>
+                </div>
+                <div class="nav-item" data-view="pomodoro">
+                    <i class="fas fa-clock"></i>
+                    <span>番茄钟</span>
+                </div>
+                <div class="nav-item" data-view="todo">
+                    <i class="fas fa-tasks"></i>
+                    <span>待办清单</span>
+                </div>
+            </div>
+
+            <!-- 底部设置 -->
+            <div class="nav-footer">
+                <div class="nav-item" data-view="settings">
+                    <i class="fas fa-cog"></i>
+                    <span>设置</span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- 主内容区域 -->
+        <main class="main-container">
+            <!-- 笔记视图 -->
+            <div class="view-container active" id="notes-view">
+                <!-- 顶部工具栏 -->
+                <header class="view-header">
+                    <div class="header-left">
+                        <h2>笔记</h2>
+                        <div class="note-count">共 <span id="noteCount">3</span> 篇</div>
+                    </div>
+                    <div class="header-right">
+                        <div class="search-container">
+                            <input type="text" id="searchInput" placeholder="搜索笔记..." class="search-input">
+                            <i class="fas fa-search search-icon"></i>
+                        </div>
+                        <button id="newNoteBtn" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> 新建笔记
+                        </button>
+                    </div>
+                </header>
+
+                <!-- 笔记内容区域 -->
+                <div class="view-content">
+                    <!-- 笔记列表 -->
+                    <div class="notes-sidebar">
+                        <div class="notes-list" id="notesList">
+                            <div class="note-item active" data-note-id="1">
+                                <div class="note-item-title">AI记事本使用指南</div>
+                                <div class="note-item-preview">这是一个功能强大的AI增强记事本应用...</div>
+                                <div class="note-item-meta">
+                                    <span>刚刚</span>
+                                    <span>156 字</span>
+                                </div>
+                            </div>
+                            <div class="note-item" data-note-id="2">
+                                <div class="note-item-title">项目计划</div>
+                                <div class="note-item-preview">## 本周任务\n- [ ] 完成产品原型设计...</div>
+                                <div class="note-item-meta">
+                                    <span>2小时前</span>
+                                    <span>89 字</span>
+                                </div>
+                            </div>
+                            <div class="note-item" data-note-id="3">
+                                <div class="note-item-title">学习笔记</div>
+                                <div class="note-item-preview">今天学习了Markdown语法和AI应用开发...</div>
+                                <div class="note-item-meta">
+                                    <span>昨天</span>
+                                    <span>234 字</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 编辑器区域 -->
+                    <div class="editor-area">
+                        <div class="editor-header">
+                            <input type="text" id="noteTitle" placeholder="输入笔记标题..." class="note-title-input" value="AI记事本使用指南">
+                            <div class="editor-actions">
+                                <button class="tab-btn active" data-tab="edit">
+                                    <i class="fas fa-edit"></i> 编辑
+                                </button>
+                                <button class="tab-btn" data-tab="preview">
+                                    <i class="fas fa-eye"></i> 预览
+                                </button>
+                                <button id="saveBtn" class="btn btn-success">
+                                    <i class="fas fa-save"></i> 保存
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="editor-content">
+                            <div class="tab-content active" id="editTab">
+                                <textarea id="noteContent" placeholder="开始写作...支持Markdown格式" class="note-editor"># AI增强记事本使用指南
+
+欢迎使用AI增强记事本！这是一个集成了人工智能功能的现代化笔记应用。
+
+## 🚀 主要功能
+
+### 1. 智能编辑
+- **Markdown支持**：完整支持Markdown语法
+- **实时预览**：切换到预览模式查看渲染效果
+- **自动保存**：编辑内容会自动保存
+
+### 2. AI功能
+- **文本润色**：选中文本后点击润色按钮，AI会优化表达
+- **智能改写**：支持正式、随意、创意三种风格的改写
+- **自动标签**：根据内容自动生成相关标签
+- **语义搜索**：基于内容语义的智能搜索
+
+### 3. 界面特色
+- **苹果风格**：采用苹果设计语言的现代化界面
+- **左侧导航**：功能模块统一在左侧导航栏
+- **响应式**：支持不同屏幕尺寸
+
+## 💡 使用技巧
+
+1. **快捷键**：
+   - `Ctrl + S`：保存笔记
+   - `Ctrl + N`：新建笔记
+   - `Tab`：插入缩进
+
+2. **AI功能**：
+   - 选中要处理的文本
+   - 点击AI对话功能
+   - 等待AI处理完成
+
+3. **搜索功能**：
+   - 在顶部搜索框输入关键词
+   - 支持模糊匹配和语义搜索
+
+开始享受智能写作的乐趣吧！ ✨</textarea>
+                            </div>
+                            <div class="tab-content" id="previewTab">
+                                <div id="markdownPreview" class="markdown-preview"></div>
+                            </div>
+                        </div>
+
+                        <div class="editor-footer">
+                            <div class="word-count">
+                                字数: <span id="wordCount">156</span>
+                            </div>
+                            <div class="last-saved">
+                                <span id="saveStatus">已保存</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI对话视图 -->
+            <div class="view-container" id="ai-chat-view">
+                <header class="view-header">
+                    <div class="header-left">
+                        <h2><i class="fas fa-comments"></i> AI对话助手</h2>
+                    </div>
+                    <div class="header-right">
+                        <div class="chat-settings">
+                            <select id="modelSelect" class="setting-select">
+                                <option value="gpt-3.5">GPT-3.5 Chat</option>
+                                <option value="gpt-4">GPT-4</option>
+                                <option value="claude">Claude</option>
+                                <option value="gemini">Gemini</option>
+                            </select>
+                            <select id="promptTemplate" class="setting-select">
+                                <option value="default">无预设</option>
+                                <option value="assistant">通用助手</option>
+                                <option value="writer">写作助手</option>
+                                <option value="translator">翻译助手</option>
+                                <option value="coder">编程助手</option>
+                            </select>
+                        </div>
+                    </div>
+                </header>
+
+                <div class="view-content">
+                    <div class="chat-container">
+                        <div class="chat-messages" id="chatMessages">
+                            <div class="chat-message ai-message">
+                                <div class="message-avatar">
+                                    <i class="fas fa-robot"></i>
+                                </div>
+                                <div class="message-content">
+                                    <div class="message-text">你好！我是你的AI助手，有什么可以帮助你的吗？</div>
+                                    <div class="message-time">刚刚</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="chat-input-container">
+                            <div class="chat-input-wrapper">
+                                <textarea id="chatInput" class="chat-input" placeholder="输入消息..." rows="1"></textarea>
+                                <button id="chatSendBtn" class="chat-send-btn">
+                                    <i class="fas fa-paper-plane"></i>
+                                </button>
+                            </div>
+                            <div class="chat-actions">
+                                <button class="chat-action-btn" id="clearChatBtn" title="清空对话">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                                <button class="chat-action-btn" id="exportChatBtn" title="导出对话">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 番茄钟视图 -->
+            <div class="view-container" id="pomodoro-view">
+                <header class="view-header">
+                    <div class="header-left">
+                        <h2><i class="fas fa-clock"></i> 番茄钟</h2>
+                    </div>
+                </header>
+
+                <div class="view-content">
+                    <div class="pomodoro-container">
+                        <!-- 计时器显示 -->
+                        <div class="pomodoro-timer">
+                            <div class="timer-circle">
+                                <svg class="timer-progress" width="200" height="200">
+                                    <circle cx="100" cy="100" r="90" class="timer-track"></circle>
+                                    <circle cx="100" cy="100" r="90" class="timer-fill" id="timerProgress"></circle>
+                                </svg>
+                                <div class="timer-display">
+                                    <div class="timer-time" id="timerTime">25:00</div>
+                                    <div class="timer-mode" id="timerMode">工作时间</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 控制按钮 -->
+                        <div class="pomodoro-controls">
+                            <button id="pomodoroStart" class="btn btn-success pomodoro-btn">
+                                <i class="fas fa-play"></i> 开始
+                            </button>
+                            <button id="pomodoroPause" class="btn btn-warning pomodoro-btn" style="display: none;">
+                                <i class="fas fa-pause"></i> 暂停
+                            </button>
+                            <button id="pomodoroReset" class="btn btn-secondary pomodoro-btn">
+                                <i class="fas fa-redo"></i> 重置
+                            </button>
+                        </div>
+
+                        <!-- 背景色调色盘 -->
+                        <div class="color-palette">
+                            <div class="color-option bg-sunset active" data-theme="sunset" title="日落紫"></div>
+                            <div class="color-option bg-ocean" data-theme="ocean" title="海洋蓝"></div>
+                            <div class="color-option bg-forest" data-theme="forest" title="森林绿"></div>
+                            <div class="color-option bg-cherry" data-theme="cherry" title="樱花粉"></div>
+                            <div class="color-option bg-lavender" data-theme="lavender" title="薰衣草"></div>
+                            <div class="color-option bg-golden" data-theme="golden" title="金色黄昏"></div>
+                            <div class="color-option bg-midnight" data-theme="midnight" title="午夜蓝"></div>
+                            <div class="color-option bg-aurora" data-theme="aurora" title="极光粉"></div>
+                        </div>
+
+                        <!-- 设置和统计 -->
+                        <div class="pomodoro-info">
+                            <div class="pomodoro-settings">
+                                <h3>设置</h3>
+                                <div class="setting-item">
+                                    <label>工作时间</label>
+                                    <select id="workDuration" class="setting-select">
+                                        <option value="15">15分钟</option>
+                                        <option value="25" selected>25分钟</option>
+                                        <option value="30">30分钟</option>
+                                        <option value="45">45分钟</option>
+                                    </select>
+                                </div>
+                                <div class="setting-item">
+                                    <label>休息时间</label>
+                                    <select id="breakDuration" class="setting-select">
+                                        <option value="5" selected>5分钟</option>
+                                        <option value="10">10分钟</option>
+                                        <option value="15">15分钟</option>
+                                    </select>
+                                </div>
+                                <div class="setting-item">
+                                    <label>
+                                        <input type="checkbox" id="autoStart" class="setting-checkbox">
+                                        自动开始下一轮
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="pomodoro-stats">
+                                <h3>统计</h3>
+                                <div class="stat-item">
+                                    <span class="stat-label">今日完成</span>
+                                    <span class="stat-value" id="todayCount">0</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">总计完成</span>
+                                    <span class="stat-value" id="totalCount">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 待办清单视图 -->
+            <div class="view-container" id="todo-view">
+                <header class="view-header">
+                    <div class="header-left">
+                        <h2><i class="fas fa-tasks"></i> 待办清单</h2>
+                    </div>
+                    <div class="header-right">
+                        <div class="todo-categories">
+                            <button class="todo-category-btn active" data-category="domestic">
+                                <i class="fas fa-home"></i> 国内运营
+                            </button>
+                            <button class="todo-category-btn" data-category="overseas">
+                                <i class="fas fa-globe"></i> 海外运营
+                            </button>
+                            <button class="todo-category-btn" data-category="training">
+                                <i class="fas fa-graduation-cap"></i> 培训
+                            </button>
+                        </div>
+                    </div>
+                </header>
+
+                <div class="view-content">
+                    <div class="todo-container">
+                        <!-- Todo列表 -->
+                        <div class="todo-lists">
+                            <!-- 国内运营 -->
+                            <div class="todo-list active" data-category="domestic">
+                                <div class="todo-item completed">
+                                    <input type="checkbox" checked>
+                                    <span class="todo-text">完成产品需求文档</span>
+                                    <button class="todo-delete"><i class="fas fa-times"></i></button>
+                                </div>
+                                <div class="todo-item">
+                                    <input type="checkbox">
+                                    <span class="todo-text">制定Q4营销策略</span>
+                                    <button class="todo-delete"><i class="fas fa-times"></i></button>
+                                </div>
+                                <div class="todo-item">
+                                    <input type="checkbox">
+                                    <span class="todo-text">用户反馈分析报告</span>
+                                    <button class="todo-delete"><i class="fas fa-times"></i></button>
+                                </div>
+                            </div>
+
+                            <!-- 海外运营 -->
+                            <div class="todo-list" data-category="overseas">
+                                <div class="todo-item">
+                                    <input type="checkbox">
+                                    <span class="todo-text">英文版本本地化测试</span>
+                                    <button class="todo-delete"><i class="fas fa-times"></i></button>
+                                </div>
+                                <div class="todo-item">
+                                    <input type="checkbox">
+                                    <span class="todo-text">海外市场调研</span>
+                                    <button class="todo-delete"><i class="fas fa-times"></i></button>
+                                </div>
+                                <div class="todo-item completed">
+                                    <input type="checkbox" checked>
+                                    <span class="todo-text">国际化框架搭建</span>
+                                    <button class="todo-delete"><i class="fas fa-times"></i></button>
+                                </div>
+                            </div>
+
+                            <!-- 培训 -->
+                            <div class="todo-list" data-category="training">
+                                <div class="todo-item">
+                                    <input type="checkbox">
+                                    <span class="todo-text">AI工具使用培训</span>
+                                    <button class="todo-delete"><i class="fas fa-times"></i></button>
+                                </div>
+                                <div class="todo-item">
+                                    <input type="checkbox">
+                                    <span class="todo-text">团队协作流程培训</span>
+                                    <button class="todo-delete"><i class="fas fa-times"></i></button>
+                                </div>
+                                <div class="todo-item completed">
+                                    <input type="checkbox" checked>
+                                    <span class="todo-text">产品知识培训</span>
+                                    <button class="todo-delete"><i class="fas fa-times"></i></button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 添加新任务 -->
+                        <div class="todo-add">
+                            <input type="text" id="newTodoInput" placeholder="添加新任务..." class="todo-input">
+                            <button id="addTodoBtn" class="btn btn-primary">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 任务管理视图 -->
+            <div class="view-container" id="task-management-view">
+                <header class="view-header">
+                    <div class="header-left">
+                        <h2><i class="fas fa-project-diagram"></i> 项目管理</h2>
+                    </div>
+                    <div class="header-right">
+                        <button class="btn btn-primary" id="newProjectBtn">
+                            <i class="fas fa-plus"></i> 新建项目
+                        </button>
+                    </div>
+                </header>
+
+                <div class="view-content">
+                    <div class="task-management-container">
+                        <!-- 左侧项目分类 -->
+                        <div class="project-sidebar">
+                            <div class="project-categories">
+                                <div class="category-item active" data-category="personal">
+                                    <i class="fas fa-user"></i>
+                                    <span>个人项目</span>
+                                </div>
+                                <div class="category-item" data-category="work">
+                                    <i class="fas fa-briefcase"></i>
+                                    <span>工作项目</span>
+                                </div>
+                                <div class="category-item" data-category="learning">
+                                    <i class="fas fa-graduation-cap"></i>
+                                    <span>学习计划</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 右侧项目内容区 -->
+                        <div class="project-main">
+                            <!-- 项目概览 -->
+                            <div class="project-overview">
+                                <div class="project-stats">
+                                    <div class="stat-card">
+                                        <div class="stat-title">AI记事本优化</div>
+                                        <div class="stat-subtitle">优化AI记事本的用户体验和功能</div>
+                                        <div class="stat-tags">
+                                            <span class="tag">前端</span>
+                                            <span class="tag">AI</span>
+                                            <span class="tag">Vue</span>
+                                        </div>
+                                        <div class="stat-numbers">
+                                            <div class="stat-item">
+                                                <span class="stat-value">0</span>
+                                                <span class="stat-label">总任务</span>
+                                            </div>
+                                            <div class="stat-item">
+                                                <span class="stat-value">0</span>
+                                                <span class="stat-label">已完成</span>
+                                            </div>
+                                            <div class="stat-item">
+                                                <span class="stat-value">0</span>
+                                                <span class="stat-label">进行中</span>
+                                            </div>
+                                            <div class="stat-item">
+                                                <span class="stat-value">0%</span>
+                                                <span class="stat-label">完成率</span>
+                                            </div>
+                                        </div>
+                                        <div class="progress-bar">
+                                            <div class="progress-fill" style="width: 0%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 任务看板 -->
+                            <div class="task-board">
+                                <div class="board-columns">
+                                    <!-- 待分 -->
+                                    <div class="board-column">
+                                        <div class="column-header">
+                                            <h3>待分</h3>
+                                            <span class="task-count">(1)</span>
+                                        </div>
+                                        <div class="column-content">
+                                            <div class="task-card">
+                                                <div class="task-title">添加项目自动功能</div>
+                                                <div class="task-description">显示项目自动进度和任务统计信息</div>
+                                                <div class="task-meta">
+                                                    <span class="task-priority medium">中</span>
+                                                    <span class="task-date">前端开发</span>
+                                                </div>
+                                            </div>
+                                            <div class="add-task-btn">
+                                                <i class="fas fa-plus"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- 进行中 -->
+                                    <div class="board-column">
+                                        <div class="column-header">
+                                            <h3>进行中</h3>
+                                            <span class="task-count">(1)</span>
+                                        </div>
+                                        <div class="column-content">
+                                            <div class="task-card">
+                                                <div class="task-title">实现Vue Draggable拖拽卡片功能</div>
+                                                <div class="task-description">使用Vue Draggable实现任务卡片拖拽</div>
+                                                <div class="task-meta">
+                                                    <span class="task-priority high">高</span>
+                                                    <span class="task-date">前端开发</span>
+                                                </div>
+                                            </div>
+                                            <div class="add-task-btn">
+                                                <i class="fas fa-plus"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- 待核验 -->
+                                    <div class="board-column">
+                                        <div class="column-header">
+                                            <h3>待核验</h3>
+                                            <span class="task-count">(0)</span>
+                                        </div>
+                                        <div class="column-content">
+                                            <div class="add-task-btn">
+                                                <i class="fas fa-plus"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 设置视图 -->
+            <div class="view-container" id="settings-view">
+                <header class="view-header">
+                    <div class="header-left">
+                        <h2><i class="fas fa-cog"></i> 设置</h2>
+                    </div>
+                </header>
+
+                <div class="view-content">
+                    <div class="settings-container">
+                        <div class="setting-section">
+                            <h3>外观</h3>
+                            <div class="setting-item">
+                                <label>主题</label>
+                                <select class="setting-select">
+                                    <option value="light">浅色</option>
+                                    <option value="dark">深色</option>
+                                    <option value="auto">跟随系统</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-section">
+                            <h3>AI服务</h3>
+                            <div class="ai-status" id="aiStatus">
+                                <i class="fas fa-circle text-warning"></i> 演示模式（AI功能需要后端服务）
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 通知提示 -->
+    <div class="notification" id="notification" style="display: none;">
+        <span class="notification-text"></span>
+        <button class="notification-close">&times;</button>
+    </div>
+
+    <!-- 新建任务模态对话框 -->
+    <div id="newTaskModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>新建任务</h3>
+                <span class="close" id="closeTaskModal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="newTaskForm">
+                    <div class="form-group">
+                        <label for="taskTitle">任务标题 *</label>
+                        <input type="text" id="taskTitle" name="taskTitle" placeholder="请输入任务标题" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="taskDescription">任务描述</label>
+                        <textarea id="taskDescription" name="taskDescription" placeholder="请输入任务描述" rows="4"></textarea>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group half">
+                            <label for="taskDueDate">预计日期</label>
+                            <input type="date" id="taskDueDate" name="taskDueDate">
+                        </div>
+                        <div class="form-group half">
+                            <label for="taskAssignee">负责人</label>
+                            <select id="taskAssignee" name="taskAssignee">
+                                <option value="">请选择</option>
+                                <option value="张三">张三</option>
+                                <option value="李四">李四</option>
+                                <option value="王五">王五</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group half">
+                            <label for="taskPriority">优先级</label>
+                            <select id="taskPriority" name="taskPriority">
+                                <option value="low">低</option>
+                                <option value="medium" selected>中</option>
+                                <option value="high">高</option>
+                            </select>
+                        </div>
+                        <div class="form-group half">
+                            <label for="taskStatus">状态</label>
+                            <select id="taskStatus" name="taskStatus">
+                                <option value="todo" selected>待办</option>
+                                <option value="in-progress">进行中</option>
+                                <option value="done">已完成</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="taskTags">标签</label>
+                        <input type="text" id="taskTags" name="taskTags" placeholder="输入标签后按回车添加">
+                        <div class="tags-container" id="tagsContainer"></div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancelTaskBtn">取消</button>
+                <button type="submit" class="btn btn-primary" id="createTaskBtn" form="newTaskForm">创建任务</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

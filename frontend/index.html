@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI增强记事本</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/tasks.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- 顶部工具栏 -->
+        <header class="toolbar">
+            <div class="toolbar-left">
+                <h1><i class="fas fa-edit"></i> AI记事本</h1>
+                <nav class="main-nav">
+                    <button class="nav-btn active" data-view="notes">
+                        <i class="fas fa-edit"></i> 笔记
+                    </button>
+                    <button class="nav-btn" data-view="tasks">
+                        <i class="fas fa-tasks"></i> 任务管理
+                    </button>
+                </nav>
+            </div>
+            <div class="toolbar-center">
+                <div class="search-container">
+                    <input type="text" id="searchInput" placeholder="智能搜索笔记..." class="search-input">
+                    <button id="searchBtn" class="search-btn">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="toolbar-right">
+                <button id="newNoteBtn" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> 新建笔记
+                </button>
+                <button id="newTaskBtn" class="btn btn-primary" style="display: none;">
+                    <i class="fas fa-plus"></i> 新建任务
+                </button>
+            </div>
+        </header>
+
+        <!-- 主要内容区域 -->
+        <main class="main-content">
+            <!-- 笔记视图 -->
+            <div class="view-container" id="notesView">
+                <!-- 左侧栏：笔记列表 -->
+                <aside class="sidebar left-sidebar">
+                    <div class="sidebar-header">
+                        <h3>笔记列表</h3>
+                        <div class="note-count">共 <span id="noteCount">0</span> 篇</div>
+                    </div>
+                    <div class="notes-list" id="notesList">
+                        <!-- 笔记列表项将在这里动态生成 -->
+                    </div>
+                </aside>
+
+                <!-- 中间栏：编辑器 -->
+                <section class="editor-container">
+                    <div class="editor-header">
+                        <input type="text" id="noteTitle" placeholder="输入笔记标题..." class="note-title-input">
+                        <div class="editor-actions">
+                            <button id="saveBtn" class="btn btn-success">
+                                <i class="fas fa-save"></i> 保存
+                            </button>
+                            <button id="deleteBtn" class="btn btn-danger" style="display: none;">
+                                <i class="fas fa-trash"></i> 删除
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="editor-tabs">
+                        <button class="tab-btn active" data-tab="edit">
+                            <i class="fas fa-edit"></i> 编辑
+                        </button>
+                        <button class="tab-btn" data-tab="preview">
+                            <i class="fas fa-eye"></i> 预览
+                        </button>
+                    </div>
+
+                    <div class="editor-content">
+                        <div class="tab-content active" id="editTab">
+                            <textarea id="noteContent" placeholder="开始写作...支持Markdown格式" class="note-editor"></textarea>
+                        </div>
+                        <div class="tab-content" id="previewTab">
+                            <div id="markdownPreview" class="markdown-preview"></div>
+                        </div>
+                    </div>
+
+                    <div class="editor-footer">
+                        <div class="word-count">
+                            字数: <span id="wordCount">0</span>
+                        </div>
+                        <div class="last-saved">
+                            <span id="saveStatus">未保存</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 右侧栏：AI功能面板 -->
+                <aside class="sidebar right-sidebar">
+                    <div class="ai-panel">
+                        <h3><i class="fas fa-robot"></i> AI助手</h3>
+                        
+                        <!-- AI功能按钮 -->
+                        <div class="ai-actions">
+                            <button id="polishBtn" class="btn btn-ai">
+                                <i class="fas fa-magic"></i> 润色文本
+                            </button>
+                            <button id="rewriteBtn" class="btn btn-ai">
+                                <i class="fas fa-sync-alt"></i> 改写文本
+                        </button>
+                        <div class="rewrite-options" id="rewriteOptions" style="display: none;">
+                            <button class="btn btn-small" data-style="formal">正式</button>
+                            <button class="btn btn-small" data-style="casual">随意</button>
+                            <button class="btn btn-small" data-style="creative">创意</button>
+                        </div>
+                    </div>
+
+                    <!-- 标签云 -->
+                    <div class="tags-section">
+                        <h4>智能标签</h4>
+                        <div class="tags-container" id="currentNoteTags">
+                            <!-- 当前笔记标签 -->
+                        </div>
+                        <h4>所有标签</h4>
+                        <div class="tags-cloud" id="allTagsCloud">
+                            <!-- 所有标签云 -->
+                        </div>
+                    </div>
+
+                         <!-- AI状态 -->
+                         <div class="ai-status" id="aiStatus">
+                             <i class="fas fa-circle text-success"></i> AI服务正常
+                         </div>
+                     </div>
+                 </aside>
+             </div>
+
+             <!-- 任务管理视图 -->
+             <div class="view-container" id="tasksView" style="display: none;">
+                 <!-- 项目管理主界面 -->
+                 <div class="project-management">
+                     <!-- 顶部项目选择和视图切换 -->
+                     <div class="project-header">
+                         <div class="project-selector">
+                             <h2>项目管理</h2>
+                             <select id="projectFilter" class="project-dropdown">
+                                 <option value="">AI记事本优化</option>
+                             </select>
+                         </div>
+                         <div class="view-switcher">
+                             <button class="view-btn" data-view="list">
+                                 <i class="fas fa-list"></i> 笔记视图
+                             </button>
+                             <button class="view-btn active" data-view="kanban">
+                                 <i class="fas fa-columns"></i> 看板视图
+                             </button>
+                             <button class="view-btn" data-view="calendar">
+                                 <i class="fas fa-calendar"></i> 时间线视图
+                             </button>
+                         </div>
+                         <div class="project-actions">
+                             <button id="newProjectBtn" class="btn btn-primary">
+                                 <i class="fas fa-plus"></i> 新建项目
+                             </button>
+                             <button id="newTaskBtn" class="btn btn-success">
+                                 <i class="fas fa-plus"></i> 新建任务
+                             </button>
+                         </div>
+                     </div>
+
+                     <!-- 项目概览卡片 -->
+                     <div class="project-overview">
+                         <div class="project-card">
+                             <div class="project-info">
+                                 <div class="project-icon">
+                                     <i class="fas fa-cube"></i>
+                                 </div>
+                                 <div class="project-details">
+                                     <h3>AI记事本优化</h3>
+                                     <p>优化AI记事本的用户体验和功能</p>
+                                     <div class="project-tags">
+                                         <span class="tag">前端</span>
+                                         <span class="tag">AI</span>
+                                         <span class="tag">Vue</span>
+                                     </div>
+                                 </div>
+                             </div>
+                             <div class="project-stats">
+                                 <div class="stat-group">
+                                     <div class="stat-item">
+                                         <span class="stat-number" id="totalTasksCount">0</span>
+                                         <span class="stat-label">总任务</span>
+                                     </div>
+                                     <div class="stat-item">
+                                         <span class="stat-number" id="completedTasksCount">0</span>
+                                         <span class="stat-label">已完成</span>
+                                     </div>
+                                     <div class="stat-item">
+                                         <span class="stat-number" id="inProgressTasksCount">0</span>
+                                         <span class="stat-label">进行中</span>
+                                     </div>
+                                     <div class="stat-item">
+                                         <span class="stat-number" id="completionRate">0%</span>
+                                         <span class="stat-label">完成率</span>
+                                     </div>
+                                 </div>
+                             </div>
+                             <div class="project-progress">
+                                 <div class="progress-bar">
+                                     <div class="progress-fill" id="projectProgressBar" style="width: 0%"></div>
+                                 </div>
+                             </div>
+                         </div>
+                     </div>
+
+                     <!-- 任务看板 -->
+                     <div class="task-board" id="kanbanView">
+                         <div class="board-columns">
+                             <div class="board-column" data-status="todo">
+                                 <div class="column-header">
+                                     <span class="column-title">
+                                         <i class="fas fa-circle" style="color: #6c757d;"></i>
+                                         待办
+                                     </span>
+                                     <span class="task-count" id="todoCount">(0)</span>
+                                     <button class="add-task-btn" data-status="todo">
+                                         <i class="fas fa-plus"></i>
+                                     </button>
+                                 </div>
+                                 <div class="column-content" id="todoTasks">
+                                     <!-- 待办任务卡片 -->
+                                 </div>
+                             </div>
+
+                             <div class="board-column" data-status="in_progress">
+                                 <div class="column-header">
+                                     <span class="column-title">
+                                         <i class="fas fa-circle" style="color: #007bff;"></i>
+                                         进行中
+                                     </span>
+                                     <span class="task-count" id="inProgressCount">(0)</span>
+                                     <button class="add-task-btn" data-status="in_progress">
+                                         <i class="fas fa-plus"></i>
+                                     </button>
+                                 </div>
+                                 <div class="column-content" id="inProgressTasks">
+                                     <!-- 进行中任务卡片 -->
+                                 </div>
+                             </div>
+
+                             <div class="board-column" data-status="review">
+                                 <div class="column-header">
+                                     <span class="column-title">
+                                         <i class="fas fa-circle" style="color: #ffc107;"></i>
+                                         待审核
+                                     </span>
+                                     <span class="task-count" id="reviewCount">(0)</span>
+                                     <button class="add-task-btn" data-status="review">
+                                         <i class="fas fa-plus"></i>
+                                     </button>
+                                 </div>
+                                 <div class="column-content" id="reviewTasks">
+                                     <!-- 待审核任务卡片 -->
+                                 </div>
+                             </div>
+                         </div>
+                     </div>
+
+                     <!-- 任务详情侧边栏 -->
+                     <div class="task-sidebar" id="taskSidebar" style="display: none;">
+                         <div class="sidebar-header">
+                             <h3>任务详情</h3>
+                             <button class="close-sidebar" id="closeSidebar">
+                                 <i class="fas fa-times"></i>
+                             </button>
+                         </div>
+                         <div class="sidebar-content" id="taskDetails">
+                             <!-- 任务详情内容 -->
+                         </div>
+                     </div>
+                 </div>
+             </div>
+        </main>
+    </div>
+
+    <!-- 加载提示 -->
+    <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>AI正在处理中...</p>
+        </div>
+    </div>
+
+    <!-- 通知提示 -->
+    <div class="notification" id="notification" style="display: none;">
+        <span class="notification-text"></span>
+        <button class="notification-close">&times;</button>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="js/api.js"></script>
+    <script src="js/editor.js"></script>
+    <script src="js/mock-data.js"></script>
+    <script src="js/tasks.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
