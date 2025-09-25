@@ -553,7 +553,7 @@ class AppleNotepadApp {
         this.refreshTaskManagementView();
     }
 
-    // 鼠标跟随动画模块
+    // 简洁鼠标跟随动画模块
     initCursorAnimation() {
         // 检查是否为移动设备
         if (window.matchMedia('(hover: none) and (pointer: coarse)').matches) {
@@ -562,9 +562,8 @@ class AppleNotepadApp {
 
         this.cursorDot = document.getElementById('cursorDot');
         this.cursorOutline = document.getElementById('cursorOutline');
-        this.cursorTrail = document.getElementById('cursorTrail');
         
-        if (!this.cursorDot || !this.cursorOutline || !this.cursorTrail) {
+        if (!this.cursorDot || !this.cursorOutline) {
             return;
         }
 
@@ -575,17 +574,6 @@ class AppleNotepadApp {
         // 光标位置（带延迟）
         this.cursorX = 0;
         this.cursorY = 0;
-        this.lastCursorX = 0;
-        this.lastCursorY = 0;
-        
-        // 轨迹点数组
-        this.trailDots = [];
-        this.maxTrailDots = 20;
-        
-        // 性能优化变量
-        this.lastTrailTime = 0;
-        this.trailThrottle = 16; // 约60fps
-        this.isAnimating = false;
         
         // 绑定事件
         this.bindCursorEvents();
@@ -599,17 +587,10 @@ class AppleNotepadApp {
     }
 
     bindCursorEvents() {
-        // 鼠标移动事件（带节流优化）
+        // 鼠标移动事件
         document.addEventListener('mousemove', (e) => {
             this.mouseX = e.clientX;
             this.mouseY = e.clientY;
-            
-            // 节流创建轨迹点
-            const now = Date.now();
-            if (now - this.lastTrailTime > this.trailThrottle) {
-                this.createTrailDot(e.clientX, e.clientY);
-                this.lastTrailTime = now;
-            }
         });
 
         // 鼠标进入页面
@@ -622,18 +603,6 @@ class AppleNotepadApp {
         document.addEventListener('mouseleave', () => {
             this.cursorDot.style.opacity = '0';
             this.cursorOutline.style.opacity = '0';
-        });
-
-        // 鼠标按下事件
-        document.addEventListener('mousedown', (e) => {
-            document.body.classList.add('cursor-click');
-            this.createClickRipple(e.clientX, e.clientY);
-            this.createParticleExplosion(e.clientX, e.clientY);
-        });
-
-        // 鼠标释放事件
-        document.addEventListener('mouseup', () => {
-            document.body.classList.remove('cursor-click');
         });
 
         // 悬停效果
@@ -652,113 +621,21 @@ class AppleNotepadApp {
     }
 
     animateCursor() {
-        if (this.isAnimating) return;
-        this.isAnimating = true;
-        
         // 使用缓动函数让光标跟随更平滑
-        const ease = 0.15;
+        const ease = 0.2;
         
         this.cursorX += (this.mouseX - this.cursorX) * ease;
         this.cursorY += (this.mouseY - this.cursorY) * ease;
         
-        // 只有当位置变化足够大时才更新DOM
-        const threshold = 0.1;
-        const deltaX = Math.abs(this.cursorX - this.lastCursorX);
-        const deltaY = Math.abs(this.cursorY - this.lastCursorY);
-        
-        if (deltaX > threshold || deltaY > threshold) {
-            // 使用transform代替left/top以获得更好的性能
-            this.cursorDot.style.transform = `translate3d(${this.cursorX}px, ${this.cursorY}px, 0)`;
-            this.cursorOutline.style.transform = `translate3d(${this.cursorX}px, ${this.cursorY}px, 0)`;
-            
-            this.lastCursorX = this.cursorX;
-            this.lastCursorY = this.cursorY;
-        }
-        
-        this.isAnimating = false;
+        // 更新光标位置
+        this.cursorDot.style.transform = `translate3d(${this.cursorX}px, ${this.cursorY}px, 0)`;
+        this.cursorOutline.style.transform = `translate3d(${this.cursorX}px, ${this.cursorY}px, 0)`;
         
         // 继续动画
         requestAnimationFrame(() => this.animateCursor());
     }
 
-    createTrailDot(x, y) {
-        // 限制轨迹点数量
-        if (this.trailDots.length >= this.maxTrailDots) {
-            const oldDot = this.trailDots.shift();
-            if (oldDot && oldDot.parentNode) {
-                oldDot.parentNode.removeChild(oldDot);
-            }
-        }
 
-        // 创建新的轨迹点
-        const trailDot = document.createElement('div');
-        trailDot.className = 'trail-dot';
-        trailDot.style.left = x + 'px';
-        trailDot.style.top = y + 'px';
-        
-        this.cursorTrail.appendChild(trailDot);
-        this.trailDots.push(trailDot);
-        
-        // 动画结束后移除元素
-        setTimeout(() => {
-            if (trailDot && trailDot.parentNode) {
-                trailDot.parentNode.removeChild(trailDot);
-                const index = this.trailDots.indexOf(trailDot);
-                if (index > -1) {
-                    this.trailDots.splice(index, 1);
-                }
-            }
-        }, 800);
-    }
-
-    createClickRipple(x, y) {
-        const ripple = document.createElement('div');
-        ripple.className = 'click-ripple';
-        ripple.style.left = (x - 30) + 'px'; // 居中
-        ripple.style.top = (y - 30) + 'px';
-        
-        document.body.appendChild(ripple);
-        
-        // 动画结束后移除
-        setTimeout(() => {
-            if (ripple && ripple.parentNode) {
-                ripple.parentNode.removeChild(ripple);
-            }
-        }, 600);
-    }
-
-    createParticleExplosion(x, y) {
-        const particleCount = 8;
-        const particles = [];
-        
-        for (let i = 0; i < particleCount; i++) {
-            const particle = document.createElement('div');
-            particle.className = 'cursor-particle';
-            
-            // 随机方向和距离
-            const angle = (i / particleCount) * Math.PI * 2;
-            const distance = 20 + Math.random() * 20;
-            const dx = Math.cos(angle) * distance;
-            const dy = Math.sin(angle) * distance;
-            
-            particle.style.left = x + 'px';
-            particle.style.top = y + 'px';
-            particle.style.setProperty('--dx', dx + 'px');
-            particle.style.setProperty('--dy', dy + 'px');
-            
-            document.body.appendChild(particle);
-            particles.push(particle);
-        }
-        
-        // 动画结束后移除所有粒子
-        setTimeout(() => {
-            particles.forEach(particle => {
-                if (particle && particle.parentNode) {
-                    particle.parentNode.removeChild(particle);
-                }
-            });
-        }, 600);
-    }
 
     // AI对话模块
     initChatModule() {
